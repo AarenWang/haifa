@@ -28,6 +28,7 @@ final class WorkflowSupport {
                 .name("haifa-workflow-demo")
                 .addClasspathResource("processes/leave-request.bpmn20.xml")
                 .addClasspathResource("processes/loan-approval.bpmn20.xml")
+                .addClasspathResource("processes/expense-reimbursement.bpmn20.xml")
                 .deploy();
     }
 

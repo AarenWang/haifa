@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="http://www.wrj.org/workflow/expense">
+    <!-- 企业员工报销流程：发票校验、金额分级、并行审核、总经理审批、补正重提、付款超时、自动归档 -->
+    <process id="expenseReimbursement" name="Employee Expense Reimbursement" isExecutable="true">
+        <startEvent id="start" name="员工提交报销"/>
+
+        <!-- 员工填写报销单并上传发票 -->
+        <userTask id="submitExpense" name="填写报销单并上传发票" flowable:assignee="${employeeId}"/>
+
+        <!-- 系统自动处理：保存、校验、更新状态、生成付款指令、归档 -->
+        <serviceTask id="saveExpense" name="保存报销单"
+                     flowable:class="org.wrj.workflow.demo.delegate.SaveExpenseDelegate"/>
+        <serviceTask id="validateInvoice" name="自动校验发票"
+                     flowable:class="org.wrj.workflow.demo.delegate.InvoiceValidationDelegate"/>
+        <exclusiveGateway id="invoiceDecision" name="发票校验是否通过" default="flowInvoiceInvalid"/>
+
+        <!-- 补正材料与重新提交 -->
+        <userTask id="correctMaterial" name="补正报销材料" flowable:assignee="${employeeId}"/>
+        <serviceTask id="countCorrection" name="记录补正次数"
+                     flowable:class="org.wrj.workflow.demo.delegate.CorrectionCountDelegate"/>
+        <exclusiveGateway id="correctionLimitDecision" name="补正次数是否未超过限制" default="flowEscalate"/>
+        <serviceTask id="escalateToManual" name="终止并转人工处理"
+                     flowable:class="org.wrj.workflow.demo.delegate.EscalateToManualDelegate"/>
+        <endEvent id="endManual" name="转人工处理结束"/>
+
+        <!-- 部门经理审批 -->
+        <userTask id="managerApproval" name="部门经理审批" flowable:assignee="${managerId}"/>
+        <exclusiveGateway id="managerDecision" name="经理审批结果与金额判断" default="flowManagerRejected"/>
+
+        <!-- 金额超过 5000 元时，财务与合规并行审核 -->
+        <parallelGateway id="auditFork" name="财务与合规并行审核开始"/>
+        <userTask id="financeReview" name="财务审核" flowable:candidateGroups="finance"/>
+        <userTask id="complianceReview" name="合规审核" flowable:candidateGroups="compliance"/>
+        <parallelGateway id="auditJoin" name="并行审核汇合"/>
+        <exclusiveGateway id="auditDecision" name="财务与合规审核结果" default="flowAuditRejected"/>
+
+        <!-- 金额超过 50000 元时，需要总经理审批 -->
+        <userTask id="ceoApproval" name="总经理审批" flowable:assignee="${ceoId}"/>
+        <exclusiveGateway id="ceoDecision" name="总经理审批结果" default="flowCeoRejected"/>
+
+        <!-- 付款与超时处理 -->
+        <serviceTask id="updateStatus" name="更新报销状态"
+                     flowable:class="org.wrj.workflow.demo.delegate.UpdateStatusDelegate"/>
+        <serviceTask id="createPayment" name="生成付款指令"
+                     flowable:class="org.wrj.workflow.demo.delegate.PaymentCommandCreatorDelegate"/>
+        <userTask id="paymentTask" name="执行付款" flowable:candidateGroups="finance"/>
+        <boundaryEvent id="paymentTimeout" name="48小时付款超时" attachedToRef="paymentTask" cancelActivity="false">
+            <timerEventDefinition>
+                <timeDuration>PT48H</timeDuration>
+            </timerEventDefinition>
+        </boundaryEvent>
+        <userTask id="financeSupervisorIntervene" name="财务主管介入" flowable:candidateGroups="financeManager"/>
+        <endEvent id="endTimeoutHandled" name="超时处理结束"/>
+
+        <!-- 归档完成 -->
+        <serviceTask id="archiveExpense" name="归档报销单"
+                     flowable:class="org.wrj.workflow.demo.delegate.ArchiveExpenseDelegate"/>
+        <endEvent id="endCompleted" name="报销完成"/>
+
+        <!-- 主流程连线 -->
+        <sequenceFlow id="flowStart" sourceRef="start" targetRef="submitExpense"/>
+        <sequenceFlow id="flowSubmit" sourceRef="submitExpense" targetRef="saveExpense"/>
+        <sequenceFlow id="flowSave" sourceRef="saveExpense" targetRef="validateInvoice"/>
+        <sequenceFlow id="flowValidate" sourceRef="validateInvoice" targetRef="invoiceDecision"/>
+
+        <sequenceFlow id="flowInvoiceValid" sourceRef="invoiceDecision" targetRef="managerApproval">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${invoiceValid == true}]]></conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="flowInvoiceInvalid" sourceRef="invoiceDecision" targetRef="correctMaterial"/>
+
+        <sequenceFlow id="flowCorrection" sourceRef="correctMaterial" targetRef="countCorrection"/>
+        <sequenceFlow id="flowCountCorrection" sourceRef="countCorrection" targetRef="correctionLimitDecision"/>
+        <sequenceFlow id="flowResubmit" sourceRef="correctionLimitDecision" targetRef="saveExpense">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${correctionCount < 3}]]></conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="flowEscalate" sourceRef="correctionLimitDecision" targetRef="escalateToManual"/>
+        <sequenceFlow id="flowEndManual" sourceRef="escalateToManual" targetRef="endManual"/>
+
+        <sequenceFlow id="flowManagerApproval" sourceRef="managerApproval" targetRef="managerDecision"/>
+        <sequenceFlow id="flowManagerRejected" sourceRef="managerDecision" targetRef="correctMaterial"/>
+        <sequenceFlow id="flowManagerApprovedSmall" sourceRef="managerDecision" targetRef="updateStatus">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${approved == true && amount <= 5000}]]></conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="flowManagerApprovedLarge" sourceRef="managerDecision" targetRef="auditFork">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${approved == true && amount > 5000}]]></conditionExpression>
+        </sequenceFlow>
+
+        <sequenceFlow id="flowAuditForkFinance" sourceRef="auditFork" targetRef="financeReview"/>
+        <sequenceFlow id="flowAuditForkCompliance" sourceRef="auditFork" targetRef="complianceReview"/>
+        <sequenceFlow id="flowFinanceDone" sourceRef="financeReview" targetRef="auditJoin"/>
+        <sequenceFlow id="flowComplianceDone" sourceRef="complianceReview" targetRef="auditJoin"/>
+        <sequenceFlow id="flowAuditJoin" sourceRef="auditJoin" targetRef="auditDecision"/>
+
+        <sequenceFlow id="flowAuditRejected" sourceRef="auditDecision" targetRef="correctMaterial"/>
+        <sequenceFlow id="flowAuditApprovedNoCeo" sourceRef="auditDecision" targetRef="updateStatus">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${financeApproved == true && complianceApproved == true && amount <= 50000}]]></conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="flowAuditApprovedNeedCeo" sourceRef="auditDecision" targetRef="ceoApproval">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${financeApproved == true && complianceApproved == true && amount > 50000}]]></conditionExpression>
+        </sequenceFlow>
+
+        <sequenceFlow id="flowCeoApproval" sourceRef="ceoApproval" targetRef="ceoDecision"/>
+        <sequenceFlow id="flowCeoApproved" sourceRef="ceoDecision" targetRef="updateStatus">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ceoApproved == true}]]></conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="flowCeoRejected" sourceRef="ceoDecision" targetRef="correctMaterial"/>
+
+        <sequenceFlow id="flowUpdateStatus" sourceRef="updateStatus" targetRef="createPayment"/>
+        <sequenceFlow id="flowCreatePayment" sourceRef="createPayment" targetRef="paymentTask"/>
+        <sequenceFlow id="flowPaymentDone" sourceRef="paymentTask" targetRef="archiveExpense"/>
+        <sequenceFlow id="flowPaymentTimeout" sourceRef="paymentTimeout" targetRef="financeSupervisorIntervene"/>
+        <sequenceFlow id="flowSupervisorDone" sourceRef="financeSupervisorIntervene" targetRef="endTimeoutHandled"/>
+        <sequenceFlow id="flowArchive" sourceRef="archiveExpense" targetRef="endCompleted"/>
+    </process>
+</definitions>
