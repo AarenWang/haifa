@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BPMN 流程设计器</title>
+  </head>
+  <body>
+    <header>
+      <h1>BPMN 流程设计器</h1>
+      <div class="toolbar">
+        <button id="example" type="button">载入报销示例</button>
+        <button id="open" type="button">打开 BPMN</button>
+        <input id="file" type="file" accept=".bpmn,.xml" hidden>
+        <button id="undo" type="button">撤销</button>
+        <button id="redo" type="button">重做</button>
+        <button id="zoom-out" type="button" aria-label="缩小">−</button>
+        <button id="fit" type="button">适应画布</button>
+        <button id="zoom-in" type="button" aria-label="放大">+</button>
+        <button id="export" type="button">导出 BPMN</button>
+      </div>
+    </header>
+    <main>
+      <div id="canvas" aria-label="BPMN 画布"></div>
+      <aside aria-label="属性面板">
+        <label for="element">定位节点或连线</label>
+        <select id="element"></select>
+        <h2>属性</h2>
+        <div id="properties"></div>
+      </aside>
+    </main>
+    <footer id="status" role="status"></footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
