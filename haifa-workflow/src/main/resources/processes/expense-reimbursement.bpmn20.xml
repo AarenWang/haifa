@@ -2,6 +2,9 @@
 <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
              xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
              targetNamespace="http://www.wrj.org/workflow/expense">
     <!-- 企业员工报销流程：发票校验、金额分级、并行审核、总经理审批、补正重提、付款超时、自动归档 -->
     <process id="expenseReimbursement" name="Employee Expense Reimbursement" isExecutable="true">
@@ -115,4 +118,233 @@
         <sequenceFlow id="flowSupervisorDone" sourceRef="financeSupervisorIntervene" targetRef="endTimeoutHandled"/>
         <sequenceFlow id="flowArchive" sourceRef="archiveExpense" targetRef="endCompleted"/>
     </process>
+    <bpmndi:BPMNDiagram id="expenseReimbursementDiagram">
+        <bpmndi:BPMNPlane id="expenseReimbursementPlane" bpmnElement="expenseReimbursement">
+            <bpmndi:BPMNShape id="start_di" bpmnElement="start">
+                <dc:Bounds x="35" y="222" width="36" height="36"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="submitExpense_di" bpmnElement="submitExpense">
+                <dc:Bounds x="100" y="200" width="100" height="80"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="saveExpense_di" bpmnElement="saveExpense">
+                <dc:Bounds x="235" y="200" width="100" height="80"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="validateInvoice_di" bpmnElement="validateInvoice">
+                <dc:Bounds x="370" y="200" width="100" height="80"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="invoiceDecision_di" bpmnElement="invoiceDecision">
+                <dc:Bounds x="510" y="215" width="50" height="50"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="managerApproval_di" bpmnElement="managerApproval">
+                <dc:Bounds x="600" y="200" width="100" height="80"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="managerDecision_di" bpmnElement="managerDecision">
+                <dc:Bounds x="745" y="215" width="50" height="50"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="auditFork_di" bpmnElement="auditFork">
+                <dc:Bounds x="845" y="215" width="50" height="50"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="financeReview_di" bpmnElement="financeReview">
+                <dc:Bounds x="935" y="135" width="100" height="80"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="complianceReview_di" bpmnElement="complianceReview">
+                <dc:Bounds x="935" y="265" width="100" height="80"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="auditJoin_di" bpmnElement="auditJoin">
+                <dc:Bounds x="1075" y="215" width="50" height="50"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="auditDecision_di" bpmnElement="auditDecision">
+                <dc:Bounds x="1160" y="215" width="50" height="50"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="ceoApproval_di" bpmnElement="ceoApproval">
+                <dc:Bounds x="1260" y="200" width="100" height="80"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="ceoDecision_di" bpmnElement="ceoDecision">
+                <dc:Bounds x="1400" y="215" width="50" height="50"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="updateStatus_di" bpmnElement="updateStatus">
+                <dc:Bounds x="1490" y="200" width="100" height="80"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="createPayment_di" bpmnElement="createPayment">
+                <dc:Bounds x="1625" y="200" width="100" height="80"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="paymentTask_di" bpmnElement="paymentTask">
+                <dc:Bounds x="1760" y="200" width="100" height="80"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="archiveExpense_di" bpmnElement="archiveExpense">
+                <dc:Bounds x="1910" y="200" width="100" height="80"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="endCompleted_di" bpmnElement="endCompleted">
+                <dc:Bounds x="2050" y="222" width="36" height="36"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="paymentTimeout_di" bpmnElement="paymentTimeout">
+                <dc:Bounds x="1792" y="262" width="36" height="36"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="financeSupervisorIntervene_di" bpmnElement="financeSupervisorIntervene">
+                <dc:Bounds x="1760" y="350" width="100" height="80"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="endTimeoutHandled_di" bpmnElement="endTimeoutHandled">
+                <dc:Bounds x="1910" y="372" width="36" height="36"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="correctMaterial_di" bpmnElement="correctMaterial">
+                <dc:Bounds x="465" y="445" width="100" height="80"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="countCorrection_di" bpmnElement="countCorrection">
+                <dc:Bounds x="320" y="445" width="100" height="80"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="correctionLimitDecision_di" bpmnElement="correctionLimitDecision">
+                <dc:Bounds x="205" y="460" width="50" height="50"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="escalateToManual_di" bpmnElement="escalateToManual">
+                <dc:Bounds x="65" y="445" width="100" height="80"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="endManual_di" bpmnElement="endManual">
+                <dc:Bounds x="5" y="467" width="36" height="36"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNEdge id="flowStart_di" bpmnElement="flowStart">
+                <di:waypoint x="71" y="240"/>
+                <di:waypoint x="100" y="240"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowSubmit_di" bpmnElement="flowSubmit">
+                <di:waypoint x="200" y="240"/>
+                <di:waypoint x="235" y="240"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowSave_di" bpmnElement="flowSave">
+                <di:waypoint x="335" y="240"/>
+                <di:waypoint x="370" y="240"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowValidate_di" bpmnElement="flowValidate">
+                <di:waypoint x="470" y="240"/>
+                <di:waypoint x="510" y="240"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowInvoiceValid_di" bpmnElement="flowInvoiceValid">
+                <di:waypoint x="560" y="240"/>
+                <di:waypoint x="600" y="240"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowInvoiceInvalid_di" bpmnElement="flowInvoiceInvalid">
+                <di:waypoint x="535" y="265"/>
+                <di:waypoint x="535" y="445"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowCorrection_di" bpmnElement="flowCorrection">
+                <di:waypoint x="465" y="485"/>
+                <di:waypoint x="420" y="485"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowCountCorrection_di" bpmnElement="flowCountCorrection">
+                <di:waypoint x="320" y="485"/>
+                <di:waypoint x="255" y="485"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowResubmit_di" bpmnElement="flowResubmit">
+                <di:waypoint x="230" y="460"/>
+                <di:waypoint x="230" y="325"/>
+                <di:waypoint x="285" y="325"/>
+                <di:waypoint x="285" y="280"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowEscalate_di" bpmnElement="flowEscalate">
+                <di:waypoint x="205" y="485"/>
+                <di:waypoint x="165" y="485"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowEndManual_di" bpmnElement="flowEndManual">
+                <di:waypoint x="65" y="485"/>
+                <di:waypoint x="41" y="485"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowManagerApproval_di" bpmnElement="flowManagerApproval">
+                <di:waypoint x="700" y="240"/>
+                <di:waypoint x="745" y="240"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowManagerRejected_di" bpmnElement="flowManagerRejected">
+                <di:waypoint x="770" y="265"/>
+                <di:waypoint x="770" y="350"/>
+                <di:waypoint x="495" y="350"/>
+                <di:waypoint x="495" y="445"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowManagerApprovedSmall_di" bpmnElement="flowManagerApprovedSmall">
+                <di:waypoint x="770" y="215"/>
+                <di:waypoint x="770" y="40"/>
+                <di:waypoint x="1540" y="40"/>
+                <di:waypoint x="1540" y="200"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowManagerApprovedLarge_di" bpmnElement="flowManagerApprovedLarge">
+                <di:waypoint x="795" y="240"/>
+                <di:waypoint x="845" y="240"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowAuditForkFinance_di" bpmnElement="flowAuditForkFinance">
+                <di:waypoint x="870" y="215"/>
+                <di:waypoint x="870" y="175"/>
+                <di:waypoint x="935" y="175"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowAuditForkCompliance_di" bpmnElement="flowAuditForkCompliance">
+                <di:waypoint x="870" y="265"/>
+                <di:waypoint x="870" y="305"/>
+                <di:waypoint x="935" y="305"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowFinanceDone_di" bpmnElement="flowFinanceDone">
+                <di:waypoint x="1035" y="175"/>
+                <di:waypoint x="1100" y="175"/>
+                <di:waypoint x="1100" y="215"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowComplianceDone_di" bpmnElement="flowComplianceDone">
+                <di:waypoint x="1035" y="305"/>
+                <di:waypoint x="1100" y="305"/>
+                <di:waypoint x="1100" y="265"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowAuditJoin_di" bpmnElement="flowAuditJoin">
+                <di:waypoint x="1125" y="240"/>
+                <di:waypoint x="1160" y="240"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowAuditRejected_di" bpmnElement="flowAuditRejected">
+                <di:waypoint x="1185" y="265"/>
+                <di:waypoint x="1185" y="400"/>
+                <di:waypoint x="565" y="400"/>
+                <di:waypoint x="565" y="485"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowAuditApprovedNoCeo_di" bpmnElement="flowAuditApprovedNoCeo">
+                <di:waypoint x="1185" y="215"/>
+                <di:waypoint x="1185" y="90"/>
+                <di:waypoint x="1515" y="90"/>
+                <di:waypoint x="1515" y="200"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowAuditApprovedNeedCeo_di" bpmnElement="flowAuditApprovedNeedCeo">
+                <di:waypoint x="1210" y="240"/>
+                <di:waypoint x="1260" y="240"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowCeoApproval_di" bpmnElement="flowCeoApproval">
+                <di:waypoint x="1360" y="240"/>
+                <di:waypoint x="1400" y="240"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowCeoApproved_di" bpmnElement="flowCeoApproved">
+                <di:waypoint x="1450" y="240"/>
+                <di:waypoint x="1490" y="240"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowCeoRejected_di" bpmnElement="flowCeoRejected">
+                <di:waypoint x="1425" y="265"/>
+                <di:waypoint x="1425" y="540"/>
+                <di:waypoint x="515" y="540"/>
+                <di:waypoint x="515" y="525"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowUpdateStatus_di" bpmnElement="flowUpdateStatus">
+                <di:waypoint x="1590" y="240"/>
+                <di:waypoint x="1625" y="240"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowCreatePayment_di" bpmnElement="flowCreatePayment">
+                <di:waypoint x="1725" y="240"/>
+                <di:waypoint x="1760" y="240"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowPaymentDone_di" bpmnElement="flowPaymentDone">
+                <di:waypoint x="1860" y="240"/>
+                <di:waypoint x="1910" y="240"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowPaymentTimeout_di" bpmnElement="flowPaymentTimeout">
+                <di:waypoint x="1810" y="298"/>
+                <di:waypoint x="1810" y="350"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowSupervisorDone_di" bpmnElement="flowSupervisorDone">
+                <di:waypoint x="1860" y="390"/>
+                <di:waypoint x="1910" y="390"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="flowArchive_di" bpmnElement="flowArchive">
+                <di:waypoint x="2010" y="240"/>
+                <di:waypoint x="2050" y="240"/>
+            </bpmndi:BPMNEdge>
+        </bpmndi:BPMNPlane>
+    </bpmndi:BPMNDiagram>
 </definitions>

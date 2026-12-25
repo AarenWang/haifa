@@ -1,0 +1,38 @@
+body {
+  margin: 0;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  color: #182132;
+  font: 14px system-ui, sans-serif;
+  background: #f6f8fc;
+}
+
+header, footer { padding: 12px 18px; }
+header { border-bottom: 1px solid #dbe2ec; }
+h1 { margin: 0 0 10px; font-size: 20px; }
+h2 { font-size: 16px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 6px; }
+button, select, input, textarea {
+  border: 1px solid #aab8ca;
+  border-radius: 5px;
+  padding: 6px 8px;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+button:not(:disabled) { cursor: pointer; }
+button:disabled { opacity: .5; }
+#export { background: #204b9b; color: white; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, 270px); }
+#canvas { background: white; min-height: 0; }
+aside { overflow: auto; padding: 16px; border-left: 1px solid #dbe2ec; }
+aside label { display: block; margin: 0 0 12px; }
+aside select, aside input:not([type="checkbox"]), aside textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 4px;
+}
+aside textarea { resize: vertical; min-height: 72px; }
+#status { border-top: 1px solid #dbe2ec; white-space: pre-wrap; }

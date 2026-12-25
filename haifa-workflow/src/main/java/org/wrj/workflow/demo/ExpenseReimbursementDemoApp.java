@@ -8,8 +8,13 @@ import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.job.api.Job;
 import org.flowable.task.api.Task;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public final class ExpenseReimbursementDemoApp {
@@ -18,10 +23,26 @@ public final class ExpenseReimbursementDemoApp {
     private ExpenseReimbursementDemoApp() {
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
+        if (args.length > 2 || (args.length == 2
+                && !args[1].equals("payment") && !args[1].equals("parallel-audit"))) {
+            throw new IllegalArgumentException("Usage: [expense.bpmn20.xml [payment|parallel-audit]]");
+        }
         ProcessEngine engine = WorkflowSupport.createInMemoryEngine();
         try {
-            WorkflowSupport.deployProcesses(engine);
+            if (args.length == 0) {
+                WorkflowSupport.deployProcesses(engine);
+            } else {
+                try (InputStream bpmn = Files.newInputStream(Path.of(args[0]))) {
+                    engine.getRepositoryService().createDeployment()
+                            .addInputStream("expense-reimbursement.bpmn20.xml", bpmn)
+                            .deploy();
+                }
+            }
+            if (args.length == 2) {
+                runThresholdProbe(engine, args[1]);
+                return;
+            }
             runSmallExpenseScenario(engine);
             runMediumExpenseWithParallelAndTimeoutScenario(engine);
             runLargeExpenseWithCeoScenario(engine);
@@ -30,6 +51,30 @@ public final class ExpenseReimbursementDemoApp {
         } finally {
             engine.close();
         }
+    }
+
+    private static void runThresholdProbe(ProcessEngine engine, String expectedRoute) {
+        String processInstanceId = startExpense(engine, "EXP-THRESHOLD-001",
+                "zhangsan", "lisi", "ceo", "5500", "INV-THRESHOLD-001");
+        TaskService taskService = engine.getTaskService();
+        completeTask(taskService, processInstanceId, "submitExpense", Map.of());
+        completeTask(taskService, processInstanceId, "managerApproval", Map.of("approved", true));
+
+        var activeTasks = taskService.createTaskQuery().processInstanceId(processInstanceId).list()
+                .stream().map(Task::getTaskDefinitionKey).sorted().toList();
+        var expectedTasks = expectedRoute.equals("payment")
+                ? List.of("paymentTask")
+                : List.of("complianceReview", "financeReview");
+        if (!activeTasks.equals(expectedTasks)) {
+            throw new IllegalStateException("Expected " + expectedTasks + " after manager approval, got " + activeTasks);
+        }
+        System.out.println("5500 routing verified: " + activeTasks);
+        if (expectedRoute.equals("parallel-audit")) {
+            completeTask(taskService, processInstanceId, "financeReview", Map.of("financeApproved", true));
+            completeTask(taskService, processInstanceId, "complianceReview", Map.of("complianceApproved", true));
+        }
+        completeTask(taskService, processInstanceId, "paymentTask", Map.of());
+        assertEnded(engine, processInstanceId);
     }
 
     private static void runSmallExpenseScenario(ProcessEngine engine) {
